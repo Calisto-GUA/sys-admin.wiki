@@ -1,0 +1,17 @@
+In this lab, I installed a file server on a Windows Server Core machine, and then administered it from AD02. FS01 did not have the standard Windows desktop, so I had to use sconfig and PowerShell to change settings, set the static IP, join the domain, etc.
+
+FS01 had the following info: IP: 10.0.5.8, Gateway: 10.0.5.2, and DNS: 10.0.5.6. I learned, and became grateful for, the choices sys admins make, like setting servers to have static IPs. If the IP keeps changing, it makes it harder for other computers to communicate with that server. DNS had to be set to AD02 since that is where the DNS for the domain is running.
+
+Once FS01 was joined to the domain, I administered it remotely via AD02. Next, I installed the File Server and File Server Resource Manager roles and RSAT. I learned that although FS01 does not have much of a GUI, you can still remote administer it via other servers.
+
+One thing I had trouble with was that the Shares section in Server Manager wouldn't load. I thought something was wrong with the File Server FS01, but Server Manager showed that it was online. I went to the PowerShell command prompt to check the status of the file services role on FS01 and ran the command: Get-SmbShare -CimSession FS01-CALISTO. This command showed the default shares on FS01, so I knew the share was working. Since the GUI was stuck, I created the Sales share using PowerShell.
+
+I made a couple of other misteak with PowerShell as well. I typed New-Iten instead of New-Item, and then had a problem typing the -ItemType part of the command. PowerShell wouldn't run the commands until everything was typed perfectly.
+
+I learned how to set share level permissions to control which users or groups can access a particular share. I created the Sales-Users group, added Alice to it, and then Bob to the group. I learned that Alice could access the Sales share and Bob couldn't, so Bob was denied access to the share. Bob was also denied access to create files in the Sales share. This example helped with understanding the idea of security groups, since it seems a lot easier to control access with groups as oppose to users individually.
+
+I learned about the differences between share permissions and NTFS permissions. Share permissions come into play when a user is accessing a folder over a network. Whereas NTFS permissions come into play with a file or folder directly. The more restrictive permission takes precedence.
+
+The last problem was with the group policy to map the Sales folder to the S: drive. The group policy actually worked, as shown by gpresult /r. It showed the Group Policy to Map Sales Drive, and it also stated that Alice was a member of Sales-Users. The problem was that the path to the resource was entered as \FS01-CALISTO instead of \FS01-CALISTO\Sales. After changing the path and updating the group policy, the drive mapping worked.
+
+Overall this lab showed me a lot of information regarding Server Core and showed how one tool to accomplish something may not work, but there are a ton of other tools available in different places that can be used to achieve the same outcome. The best example in this lab was how Server Manager was not working but PowerShell was and that was able to prove that the server was healthy.
